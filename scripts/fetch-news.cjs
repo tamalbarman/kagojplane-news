@@ -90,7 +90,7 @@ function fetchUrl(url) {
   });
 }
 
-function parseRssItems(xmlString, maxItems = 2) {
+function parseRssItems(xmlString, maxItems = 20) {
   const items = [];
   const itemRegex = /<item>([\s\S]*?)<\/item>/g;
   let match;
@@ -108,16 +108,17 @@ function parseRssItems(xmlString, maxItems = 2) {
       const source = sourceMatch ? sourceMatch[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, '$1').trim() : 'সংবাদ মাধ্যম';
       title = title.replace(/\s*-\s*[^-]+$/, '').trim();
 
+      const parsedDate = pubDateMatch ? new Date(pubDateMatch[1].trim()) : new Date();
       items.push({
         title,
         link: linkMatch ? linkMatch[1].trim() : '',
-        pubDate: pubDateMatch ? new Date(pubDateMatch[1].trim()) : new Date(),
+        pubDate: Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate,
         source
       });
     }
   }
 
-  return items;
+  return items.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 }
 
 function generateSlug(text) {
@@ -137,7 +138,7 @@ async function run() {
     console.log(`Checking feed for category [${feed.category}]...`);
     try {
       const xml = await fetchUrl(feed.url);
-      const items = parseRssItems(xml, 1); // 1 top fresh story per category per run
+      const items = parseRssItems(xml, 20); // Sort newest-first, then pick 1 fresh story per category
 
       for (const item of items) {
         const slug = generateSlug(item.title);
@@ -185,8 +186,9 @@ ${readMoreMd}
 `;
 
         fs.writeFileSync(filePath, content, 'utf8');
-        console.log(`[+] Created new article: ${slug}.md`);
+        console.log(`[+] Created new article: ${slug}.md (${dateStr})`);
         totalCreated++;
+        break;
       }
     } catch (err) {
       console.warn(`Feed check warning for ${feed.category}: ${err.message}`);
