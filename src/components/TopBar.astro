@@ -71,6 +71,8 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
           <span id="tb-weather-icon">⛅</span>
           <span id="tb-weather-city" class="text-slate-300">দার্জিলিং:</span>
           <span id="tb-weather-temp" class="font-bold text-amber-400">১৫°C</span>
+          <span class="text-slate-500">•</span>
+          <span id="tb-weather-aqi" class="text-[11px] font-semibold text-emerald-300">AQI ৩৫</span>
           <svg class="w-2.5 h-2.5 text-amber-400/80 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
@@ -102,14 +104,6 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
           </div>
         </div>
       </div>
-
-      <span class="text-slate-600">|</span>
-      <a href="/admin/" class="text-amber-400 hover:text-amber-300 font-medium transition-colors flex items-center space-x-1 text-xs">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-        </svg>
-        <span>পোস্ট করুন (/admin)</span>
-      </a>
     </div>
 
   </div>
@@ -118,11 +112,11 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
 <script is:inline>
   (function initLiveWeather() {
     const CITIES = [
-      { name: 'দার্জিলিং', desc: 'কুয়াশাচ্ছন্ন পাহাড়ি শহর', lat: 27.0410, lon: 88.2663, defaultTemp: '১৫°C', defaultIcon: '⛅' },
-      { name: 'গ্যাংটক', desc: 'স্বাভাবিক ঠাণ্ডা ও মনোরম', lat: 27.3389, lon: 88.6065, defaultTemp: '১৭°C', defaultIcon: '☀️' },
-      { name: 'কালিম্পং', desc: 'স্বাভাবিক পাহাড়ি আবহাওয়া', lat: 27.0594, lon: 88.4695, defaultTemp: '২০°C', defaultIcon: '⛅' },
-      { name: 'শিলিগুড়ি', desc: 'তরাই ও ডুয়ার্স প্রবেশদ্বার', lat: 26.7271, lon: 88.3953, defaultTemp: '২৪°C', defaultIcon: '☀️' },
-      { name: 'কলকাতা', desc: 'দক্ষিণবঙ্গের রাজধানী', lat: 22.5726, lon: 88.3639, defaultTemp: '২৭°C', defaultIcon: '☀️' }
+      { name: 'দার্জিলিং', desc: 'কুয়াশাচ্ছন্ন পাহাড়ি শহর', lat: 27.0410, lon: 88.2663, defaultTemp: '১৫°C', defaultIcon: '⛅', defaultAqi: '৩৫', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
+      { name: 'গ্যাংটক', desc: 'স্বাভাবিক ঠাণ্ডা ও মনোরম', lat: 27.3389, lon: 88.6065, defaultTemp: '১৭°C', defaultIcon: '☀️', defaultAqi: '৩০', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
+      { name: 'কালিম্পং', desc: 'স্বাভাবিক পাহাড়ি আবহাওয়া', lat: 27.0594, lon: 88.4695, defaultTemp: '২০°C', defaultIcon: '⛅', defaultAqi: '৩৮', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
+      { name: 'শিলিগুড়ি', desc: 'তরাই ও ডুয়ার্স প্রবেশদ্বার', lat: 26.7271, lon: 88.3953, defaultTemp: '২৪°C', defaultIcon: '☀️', defaultAqi: '৭৮', defaultAqiLabel: 'মাঝারি', defaultAqiCls: 'text-amber-300' },
+      { name: 'কলকাতা', desc: 'দক্ষিণবঙ্গের রাজধানী', lat: 22.5726, lon: 88.3639, defaultTemp: '২৭°C', defaultIcon: '☀️', defaultAqi: '১২৫', defaultAqiLabel: 'সংবেদনশীল', defaultAqiCls: 'text-orange-300' }
     ];
 
     function getWeatherIcon(code) {
@@ -140,12 +134,21 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
       return Math.round(num).toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
     }
 
+    function getAqiMeta(aqi) {
+      if (aqi <= 50) return { label: 'ভালো', cls: 'text-emerald-300' };
+      if (aqi <= 100) return { label: 'মাঝারি', cls: 'text-amber-300' };
+      if (aqi <= 150) return { label: 'সংবেদনশীল', cls: 'text-orange-300' };
+      if (aqi <= 200) return { label: 'অস্বাস্থ্যকর', cls: 'text-red-400' };
+      return { label: 'খুব খারাপ', cls: 'text-purple-300' };
+    }
+
     let currentIndex = 0;
     let isDropdownOpen = false;
     let isUserLocked = false;
     const cityEl = document.getElementById('tb-weather-city');
     const tempEl = document.getElementById('tb-weather-temp');
     const iconEl = document.getElementById('tb-weather-icon');
+    const aqiEl = document.getElementById('tb-weather-aqi');
     const pill = document.getElementById('topbar-weather');
     const dropdown = document.getElementById('weather-dropdown');
     const dropdownList = document.getElementById('weather-dropdown-list');
@@ -156,6 +159,10 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
       cityEl.textContent = `${c.name}:`;
       tempEl.textContent = c.temp || c.defaultTemp;
       iconEl.textContent = c.icon || c.defaultIcon;
+      if (aqiEl) {
+        aqiEl.textContent = `AQI ${c.aqi || c.defaultAqi}`;
+        aqiEl.className = `text-[11px] font-semibold ${c.aqiCls || c.defaultAqiCls}`;
+      }
     }
 
     function renderDropdown() {
@@ -169,7 +176,10 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
               <p class="text-[9px] text-slate-400">${c.desc}</p>
             </div>
           </div>
-          <span class="font-extrabold text-amber-400 text-sm">${c.temp || c.defaultTemp}</span>
+          <div class="text-right">
+            <span class="font-extrabold text-amber-400 text-sm block leading-tight">${c.temp || c.defaultTemp}</span>
+            <span class="text-[9px] font-semibold ${c.aqiCls || c.defaultAqiCls}">AQI ${c.aqi || c.defaultAqi} (${c.aqiLabel || c.defaultAqiLabel})</span>
+          </div>
         </button>
       `).join('');
 
@@ -218,12 +228,13 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
       }
     });
 
-    // Live API call in browser (Open-Meteo free endpoint)
+    // Live API call in browser (Open-Meteo free weather & air-quality endpoints)
     const lats = CITIES.map(c => c.lat).join(',');
     const lons = CITIES.map(c => c.lon).join(',');
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FKolkata`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FKolkata`;
+    const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi&timezone=Asia%2FKolkata`;
 
-    fetch(url)
+    fetch(weatherUrl)
       .then(res => res.json())
       .then(data => {
         const list = Array.isArray(data) ? data : [data];
@@ -231,6 +242,23 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
           if (CITIES[i] && item && item.current) {
             CITIES[i].temp = `${toBengaliNum(item.current.temperature_2m)}°C`;
             CITIES[i].icon = getWeatherIcon(item.current.weather_code);
+          }
+        });
+        updateDisplay(currentIndex);
+        if (isDropdownOpen) renderDropdown();
+      })
+      .catch(() => {});
+
+    fetch(aqiUrl)
+      .then(res => res.json())
+      .then(data => {
+        const list = Array.isArray(data) ? data : [data];
+        list.forEach((item, i) => {
+          if (CITIES[i] && item && item.current && typeof item.current.us_aqi === 'number') {
+            const meta = getAqiMeta(item.current.us_aqi);
+            CITIES[i].aqi = toBengaliNum(item.current.us_aqi);
+            CITIES[i].aqiLabel = meta.label;
+            CITIES[i].aqiCls = meta.cls;
           }
         });
         updateDisplay(currentIndex);
