@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { getCategoryMeta } from '../../utils/categories';
 
 export async function getStaticPaths() {
@@ -130,6 +131,9 @@ const readingTimeText = `${bengaliDigits(readMinutes)} মিনিট পড়া
         )}
       </figure>
 
+      <!-- Mobile-only Top-of-Article Ad Banner -->
+      <AdSlot format="horizontal" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_INFEED} className="mb-6 lg:hidden" />
+
       <!-- Short lead description -->
       {entry.data.description && (
         <div class="text-base sm:text-lg font-medium text-slate-700 leading-relaxed bg-slate-50 border-l-4 border-emerald-700 p-4 rounded-r-lg mb-8">
@@ -184,6 +188,9 @@ const readingTimeText = `${bengaliDigits(readMinutes)} মিনিট পড়া
         <span class="text-sm font-semibold text-slate-700">সংবাদটি ভালো লাগলে বন্ধুদের জানান:</span>
         <ShareButtons title={entry.data.title} url={Astro.url.href} />
       </div>
+
+      <!-- End-of-Article Ad Unit -->
+      <AdSlot format="in-article" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_ARTICLE} className="mt-8" />
 
       <!-- Related Stories -->
       {relatedNews.length > 0 && (

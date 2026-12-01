@@ -26,6 +26,7 @@ collections:
         name: "category"
         widget: "select"
         options:
+          - { label: "কলকাতা (Kolkata & Local)", value: "kolkata" }
           - { label: "প্রযুক্তি ও এআই (Tech & IT World)", value: "tech-it" }
           - { label: "শেয়ার বাজার (Stock Market)", value: "stock-market" }
           - { label: "ব্যবসা ও বাণিজ্য (Business)", value: "business" }

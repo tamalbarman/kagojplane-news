@@ -9,18 +9,40 @@ export interface Props {
 
 const { newsList } = Astro.props;
 
-// Select up to 5 important stories from the current/latest day for the slideshow
-const oneDayAgo = Date.now() - 36 * 60 * 60 * 1000;
-const recentStories = newsList.filter(n => n.data.pubDate.getTime() >= oneDayAgo);
-const pool = recentStories.length >= 3 ? recentStories : newsList;
+// Select up to 5 important stories from today (IST); if none today, fall back to 1 day back only
+const toIstDateKey = (date: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
 
-// Prioritize featured / breaking / trending among recent stories, preserving recency
-const prioritized = [
-  ...pool.filter(n => n.data.featured || n.data.breaking || n.data.trending),
-  ...pool.filter(n => !n.data.featured && !n.data.breaking && !n.data.trending),
+const now = new Date();
+const todayKey = toIstDateKey(now);
+const yesterdayKey = toIstDateKey(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+
+const todayStories = newsList.filter(n => toIstDateKey(n.data.pubDate) === todayKey);
+const yesterdayStories = newsList.filter(n => toIstDateKey(n.data.pubDate) === yesterdayKey);
+
+const prioritize = (items: CollectionEntry<'news'>[]) => [
+  ...items.filter(n => n.data.featured || n.data.breaking || n.data.trending),
+  ...items.filter(n => !n.data.featured && !n.data.breaking && !n.data.trending),
 ];
 
-const slideStories = prioritized.slice(0, 5);
+// Prioritize today's stories; if fewer than 2 today, top up from 1 day back (yesterday) only.
+// Only fall back to older news if both today and yesterday have 0 stories.
+let slideStories: CollectionEntry<'news'>[];
+if (todayStories.length >= 2) {
+  slideStories = prioritize(todayStories).slice(0, 5);
+} else if (todayStories.length > 0 || yesterdayStories.length > 0) {
+  slideStories = [
+    ...prioritize(todayStories),
+    ...prioritize(yesterdayStories),
+  ].slice(0, 5);
+} else {
+  slideStories = prioritize(newsList).slice(0, 5);
+}
 const slideIds = new Set(slideStories.map(s => s.id));
 const sideStories = [
   ...newsList.filter(n => !slideIds.has(n.id)),
@@ -84,13 +106,19 @@ const bengaliDigits = (num: number | string) =>
                       </span>
                     )}
                   </div>
-                  <span class="text-[11px] font-bold bg-black/50 backdrop-blur-xs text-amber-300 px-2.5 py-1 rounded-full border border-white/15">
-                    {bengaliDigits(idx + 1)} / {bengaliDigits(slideStories.length)}
-                  </span>
+                  {slideStories.length > 1 && (
+                    <span class="text-[11px] font-bold bg-black/50 backdrop-blur-xs text-amber-300 px-2.5 py-1 rounded-full border border-white/15">
+                      {bengaliDigits(idx + 1)} / {bengaliDigits(slideStories.length)}
+                    </span>
+                  )}
                 </div>
 
                 <!-- Bottom Content -->
-                <div class="absolute bottom-9 sm:bottom-11 left-0 right-0 px-11 sm:px-6 pb-4 pt-6 text-white">
+                <div class={`absolute left-0 right-0 pb-4 pt-6 text-white ${
+                  slideStories.length > 1
+                    ? 'bottom-9 sm:bottom-11 px-11 sm:px-6'
+                    : 'bottom-2 sm:bottom-4 px-5 sm:px-6'
+                }`}>
                   <h3 class="text-lg sm:text-2xl lg:text-[26px] font-bold leading-snug line-clamp-2 group-hover:text-amber-300 transition-colors">
                     {story.data.title}
                   </h3>

@@ -5,12 +5,14 @@ import FeaturedHero from '../components/FeaturedHero.astro';
 import CategorySection from '../components/CategorySection.astro';
 import Sidebar from '../components/Sidebar.astro';
 import NewsCard from '../components/NewsCard.astro';
+import AdSlot from '../components/AdSlot.astro';
 
 // Fetch all news sorted by date descending
 const allNews = await getCollection('news');
 const sortedNews = allNews.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
 // Categories for homepage sections
+const kolkataNews = sortedNews.filter(n => n.data.category === 'kolkata');
 const techNews = sortedNews.filter(n => n.data.category === 'tech-it');
 const stockNews = sortedNews.filter(n => n.data.category === 'stock-market');
 const travelNews = sortedNews.filter(n => n.data.category === 'travel');
@@ -98,6 +100,13 @@ const searchIndex = sortedNews.map(n => ({
     <!-- Main Articles Stream (8 cols) -->
     <div class="lg:col-span-8 space-y-12">
       
+      <!-- Category 0: Kolkata & Local News -->
+      <CategorySection 
+        categorySlug="kolkata" 
+        articles={kolkataNews} 
+        limit={4} 
+      />
+
       <!-- Category 1: Tech & AI World -->
       <CategorySection 
         categorySlug="tech-it" 
@@ -105,12 +114,18 @@ const searchIndex = sortedNews.map(n => ({
         limit={4} 
       />
 
+      <!-- In-Feed Ad Slot (728x90 / Responsive) -->
+      <AdSlot format="horizontal" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_INFEED} />
+
       <!-- Category 2: Travel & Alerts -->
       <CategorySection 
         categorySlug="travel" 
         articles={travelNews} 
         limit={4} 
       />
+
+      <!-- Mobile-only Mid-Feed Rectangle Ad (since Sidebar is below the fold on mobile) -->
+      <AdSlot format="rectangle" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_SIDEBAR} className="lg:hidden" />
 
       <!-- Category 3: Food & Recipes -->
       <CategorySection 

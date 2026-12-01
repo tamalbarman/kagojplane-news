@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import NewsCard from './NewsCard.astro';
+import AdSlot from './AdSlot.astro';
 import { MAIN_NAV_CATEGORIES } from '../utils/categories';
 
 export interface Props {
@@ -37,6 +38,10 @@ const { trendingNews } = Astro.props;
           <span class="text-lg font-extrabold text-amber-300" id="sb-temp-0">১৫°C</span>
           <span class="text-[10px] text-emerald-200">কুয়াশা</span>
         </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-0" class="font-bold text-emerald-300">৩৫ (ভালো)</span>
+        </div>
       </div>
 
       <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
@@ -47,6 +52,10 @@ const { trendingNews } = Astro.props;
         <div class="mt-1 flex items-baseline justify-between">
           <span class="text-lg font-extrabold text-amber-300" id="sb-temp-1">১৭°C</span>
           <span class="text-[10px] text-emerald-200">পরিষ্কার</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-1" class="font-bold text-emerald-300">৩০ (ভালো)</span>
         </div>
       </div>
 
@@ -59,6 +68,10 @@ const { trendingNews } = Astro.props;
           <span class="text-lg font-extrabold text-amber-300" id="sb-temp-2">২০°C</span>
           <span class="text-[10px] text-emerald-200">স্বাভাবিক</span>
         </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-2" class="font-bold text-emerald-300">৩৮ (ভালো)</span>
+        </div>
       </div>
 
       <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
@@ -69,6 +82,10 @@ const { trendingNews } = Astro.props;
         <div class="mt-1 flex items-baseline justify-between">
           <span class="text-lg font-extrabold text-amber-300" id="sb-temp-3">২৪°C</span>
           <span class="text-[10px] text-emerald-200">রোদ</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-3" class="font-bold text-amber-300">৭৮ (মাঝারি)</span>
         </div>
       </div>
     </div>
@@ -154,6 +171,9 @@ const { trendingNews } = Astro.props;
     </div>
   </div>
 
+  <!-- Sidebar Ad Unit (300x250) -->
+  <AdSlot format="rectangle" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_SIDEBAR} />
+
   <!-- Trending / Popular Stories -->
   <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
     <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
@@ -204,9 +224,7 @@ const { trendingNews } = Astro.props;
       পাহাড়ে ট্রাভেল সতর্কতা, আবহাওয়া এবং রবিবারের স্পেশাল রেসিপির আপডেট সবার আগে পেতে আমাদের চ্যানেলে যুক্ত থাকুন।
     </p>
     <a 
-      href="https://whatsapp.com/channel/example" 
-      target="_blank" 
-      rel="noopener noreferrer"
+      href="/subscribe/" 
       class="block text-center w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs py-2.5 rounded-lg shadow-sm transition"
     >
       হোয়াটসঅ্যাপ চ্যানেল ফলো করুন
@@ -245,11 +263,20 @@ const { trendingNews } = Astro.props;
       return Math.round(num).toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
     }
 
+    function getAqiMeta(aqi) {
+      if (aqi <= 50) return { label: 'ভালো', cls: 'text-emerald-300' };
+      if (aqi <= 100) return { label: 'মাঝারি', cls: 'text-amber-300' };
+      if (aqi <= 150) return { label: 'সংবেদনশীল', cls: 'text-orange-300' };
+      if (aqi <= 200) return { label: 'অস্বাস্থ্যকর', cls: 'text-red-400' };
+      return { label: 'খুব খারাপ', cls: 'text-purple-300' };
+    }
+
     const lats = CITIES.map(c => c.lat).join(',');
     const lons = CITIES.map(c => c.lon).join(',');
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FKolkata`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FKolkata`;
+    const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi&timezone=Asia%2FKolkata`;
 
-    fetch(url)
+    fetch(weatherUrl)
       .then(res => res.json())
       .then(data => {
         const list = Array.isArray(data) ? data : [data];
@@ -259,6 +286,23 @@ const { trendingNews } = Astro.props;
             const iconEl = document.getElementById(`sb-icon-${i}`);
             if (tempEl) tempEl.textContent = `${toBengaliNum(item.current.temperature_2m)}°C`;
             if (iconEl) iconEl.textContent = getWeatherIcon(item.current.weather_code);
+          }
+        });
+      })
+      .catch(() => {});
+
+    fetch(aqiUrl)
+      .then(res => res.json())
+      .then(data => {
+        const list = Array.isArray(data) ? data : [data];
+        list.forEach((item, i) => {
+          if (item && item.current && typeof item.current.us_aqi === 'number') {
+            const aqiEl = document.getElementById(`sb-aqi-${i}`);
+            if (aqiEl) {
+              const meta = getAqiMeta(item.current.us_aqi);
+              aqiEl.textContent = `${toBengaliNum(item.current.us_aqi)} (${meta.label})`;
+              aqiEl.className = `font-bold ${meta.cls}`;
+            }
           }
         });
       })

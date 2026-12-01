@@ -8,6 +8,14 @@ export interface CategoryMeta {
 }
 
 export const CATEGORIES: Record<string, CategoryMeta> = {
+  'kolkata': {
+    slug: 'kolkata',
+    name: 'কলকাতা',
+    englishName: 'Kolkata & Local',
+    description: 'কলকাতা শহর, হাওড়া, শহরতলি ও পশ্চিমবঙ্গের স্থানীয় সংবাদ, মেট্রো ও নাগরিক আপডেট',
+    color: 'text-rose-700 border-rose-700',
+    bgColor: 'bg-rose-600',
+  },
   'tech-it': {
     slug: 'tech-it',
     name: 'প্রযুক্তি ও এআই',
@@ -119,6 +127,7 @@ export const CATEGORY_LIST = Object.values(CATEGORIES);
 
 // Curated active high-traffic categories for top navigation
 export const MAIN_NAV_SLUGS = [
+  'kolkata',
   'tech-it',
   'stock-market',
   'business',

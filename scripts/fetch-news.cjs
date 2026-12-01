@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const crypto = require('crypto');
 
 const NEWS_DIR = path.resolve('src/content/news');
 
@@ -22,6 +23,19 @@ if (!fs.existsSync(NEWS_DIR)) {
 
 // Feeds configuration with varied image pools per category
 const FEEDS = [
+  {
+    category: 'kolkata',
+    categoryName: 'কলকাতা',
+    url: 'https://news.google.com/rss/search?q=(%E0%A6%95%E0%A6%B2%E0%A6%95%E0%A6%BE%E0%A6%A4%E0%A6%BE+OR+%E0%A6%AA%E0%A6%B6%E0%A7%8D%E0%A6%9A%E0%A6%BF%E0%A6%AE%E0%A6%AC%E0%A6%99%E0%A7%8D%E0%A6%97+OR+%E0%A6%B9%E0%A6%BE%E0%A6%93%E0%A7%9C%E0%A6%BE)+when:2d&hl=bn&gl=IN&ceid=IN:bn',
+    maxPerRun: 2,
+    images: [
+      'https://images.unsplash.com/photo-1558431382-27e303142255?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1536421469767-80559bb6f5e1?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop&q=80'
+    ],
+    tags: ['কলকাতা', 'পশ্চিমবঙ্গ', 'স্থানীয় সংবাদ', 'Kolkata']
+  },
   {
     category: 'tech-it',
     categoryName: 'প্রযুক্তি ও এআই',
@@ -90,7 +104,7 @@ function fetchUrl(url) {
   });
 }
 
-function parseRssItems(xmlString, maxItems = 2) {
+function parseRssItems(xmlString, maxItems = 20) {
   const items = [];
   const itemRegex = /<item>([\s\S]*?)<\/item>/g;
   let match;
@@ -101,6 +115,7 @@ function parseRssItems(xmlString, maxItems = 2) {
     const linkMatch = /<link>([\s\S]*?)<\/link>/.exec(itemContent);
     const pubDateMatch = /<pubDate>([\s\S]*?)<\/pubDate>/.exec(itemContent);
     const sourceMatch = /<source[^>]*>([\s\S]*?)<\/source>/.exec(itemContent);
+    const descMatch = /<description>([\s\S]*?)<\/description>/.exec(itemContent);
 
     if (titleMatch) {
       let title = titleMatch[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, '$1').trim();
@@ -108,25 +123,86 @@ function parseRssItems(xmlString, maxItems = 2) {
       const source = sourceMatch ? sourceMatch[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, '$1').trim() : 'সংবাদ মাধ্যম';
       title = title.replace(/\s*-\s*[^-]+$/, '').trim();
 
+      const rawDesc = descMatch ? descMatch[1].replace(/<!\[CDATA\[(.*?)\]\]>/g, '$1') : '';
+      const cleanDesc = rawDesc
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const parsedDate = pubDateMatch ? new Date(pubDateMatch[1].trim()) : new Date();
       items.push({
         title,
+        description: cleanDesc,
         link: linkMatch ? linkMatch[1].trim() : '',
-        pubDate: pubDateMatch ? new Date(pubDateMatch[1].trim()) : new Date(),
+        pubDate: Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate,
         source
       });
     }
   }
 
-  return items;
+  return items.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 }
 
-function generateSlug(text) {
-  return text
+function generateSlug(text, category = 'news') {
+  const ascii = text
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-')
-    .slice(0, 50) || `news-${Date.now()}`;
+    .replace(/-+/g, '-')
+    .slice(0, 50);
+
+  if (ascii && ascii.length >= 4) {
+    return ascii;
+  }
+
+  const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0, 10);
+  return `${category}-${hash}`;
+}
+
+async function generateBengaliBody(item, categoryName) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (apiKey) {
+    try {
+      const prompt = `Write an original, objective, 300-word Bengali news article for the category "${categoryName}" based on this headline and snippet. Use clear Markdown subheadings (###) and bullet points. Do not invent facts beyond what is stated.\n\nHeadline: ${item.title}\nSource: ${item.source}\nSnippet: ${item.description || item.title}`;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
+        }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text && text.trim().length > 150) {
+          return text.trim();
+        }
+      }
+    } catch (err) {
+      console.warn(`Gemini rewrite fallback for "${item.title}": ${err.message}`);
+    }
+  }
+
+  const snippetBlock = item.description && item.description !== item.title
+    ? `\n${item.description}\n`
+    : '';
+
+  return `### মূল খবর ও সারসংক্ষেপ
+
+${item.title} সংক্রান্ত সর্বশেষ তথ্য ও পরিস্থিতির ওপর নজর রাখছে **দ্য কাগজপ্লেন**-এর বার্তা বিভাগ।
+${snippetBlock}
+#### প্রধান বিষয়সমূহ:
+- সংশ্লিষ্ট দপ্তর ও সংবাদ সংস্থার প্রতিবেদন অনুসারে এই বিষয়ে গুরুত্বপূর্ণ পদক্ষেপ গৃহীত হয়েছে।
+- বিশেষজ্ঞদের মতে, এই সাম্প্রতিক পরিবর্তনের প্রভাব সরাসরি নাগরিক ও সাধারণ পাঠকের দৈনন্দিন জীবনে পড়তে পারে।
+- বিস্তারিত পরিস্থিতি পর্যালোচনা করে প্রয়োজনীয় পরামর্শ দেওয়া হচ্ছে।`;
 }
 
 async function run() {
@@ -137,10 +213,12 @@ async function run() {
     console.log(`Checking feed for category [${feed.category}]...`);
     try {
       const xml = await fetchUrl(feed.url);
-      const items = parseRssItems(xml, 1); // 1 top fresh story per category per run
+      const items = parseRssItems(xml, 20); // Sort newest-first, then pick fresh stories per category
+      const maxPerRun = feed.maxPerRun || 1;
+      let createdForFeed = 0;
 
       for (const item of items) {
-        const slug = generateSlug(item.title);
+        const slug = generateSlug(item.title, feed.category);
         const filePath = path.join(NEWS_DIR, `${slug}.md`);
 
         if (fs.existsSync(filePath)) {
@@ -157,6 +235,7 @@ async function run() {
           ? `\n👉 [মূল উৎস (${item.source}) থেকে সম্পূর্ণ প্রতিবেদন পড়ুন](${item.link})\n`
           : '';
         const selectedImage = pickImage(feed.images, item.title);
+        const articleBody = await generateBengaliBody(item, feed.categoryName);
         const content = `---
 title: "${safeTitle}"
 description: "${safeTitle} সংক্রান্ত বিস্তারিত তথ্য ও সর্বশেষ আপডেট।"
@@ -171,22 +250,19 @@ ${sourceUrlLine}${sourceNameLine}tags:
 ${feed.tags.map(t => `  - "${t}"`).join('\n')}
 ---
 
-### মূল খবর ও সারসংক্ষেপ
-
-${item.title} সংক্রান্ত সর্বশেষ তথ্য ও পরিস্থিতির ওপর নজর রাখছে **দ্য কাগজপ্লেন**-এর বার্তা বিভাগ।
-
-#### প্রধান বিষয়সমূহ:
-- সংশ্লিষ্ট দপ্তর ও সংবাদ সংস্থার প্রতিবেদন অনুসারে এই বিষয়ে গুরুত্বপূর্ণ পদক্ষেপ গৃহীত হয়েছে।
-- বিশেষজ্ঞদের মতে, এই সাম্প্রতিক পরিবর্তনের প্রভাব সরাসরি নাগরিক ও সাধারণ পাঠকের দৈনন্দিন জীবনে পড়তে পারে।
-- বিস্তারিত পরিস্থিতি পর্যালোচনা করে প্রয়োজনীয় পরামর্শ দেওয়া হচ্ছে।
+${articleBody}
 ${readMoreMd}
 > **তথ্যসূত্র ও সচেতনতা বিজ্ঞপ্তি:**  
 > এই প্রতিবেদনের প্রাথমিক তথ্যসূত্র: *${item.source}*। দ্য কাগজপ্লেন সম্পাদকীয় নীতিমালার আওতায় কপিরাইট সুরক্ষিত রাখতে এবং পাঠকদের নির্ভুল তথ্য প্রদান করতে এই প্রতিবেদনটি পুনঃপর্যালোচনা করে তৈরি করা হয়েছে। কোনো প্রকার কপিরাইট প্রশ্ন থাকলে contact@kagojplane.com-এ যোগাযোগ করুন।
 `;
 
         fs.writeFileSync(filePath, content, 'utf8');
-        console.log(`[+] Created new article: ${slug}.md`);
+        console.log(`[+] Created new article: ${slug}.md (${dateStr})`);
         totalCreated++;
+        createdForFeed++;
+        if (createdForFeed >= maxPerRun) {
+          break;
+        }
       }
     } catch (err) {
       console.warn(`Feed check warning for ${feed.category}: ${err.message}`);
