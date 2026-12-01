@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import NewsCard from './NewsCard.astro';
+import AdSlot from './AdSlot.astro';
 import { MAIN_NAV_CATEGORIES } from '../utils/categories';
 
 export interface Props {
@@ -170,6 +171,9 @@ const { trendingNews } = Astro.props;
     </div>
   </div>
 
+  <!-- Sidebar Ad Unit (300x250) -->
+  <AdSlot format="rectangle" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_SIDEBAR} />
+
   <!-- Trending / Popular Stories -->
   <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
     <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
@@ -220,9 +224,7 @@ const { trendingNews } = Astro.props;
       পাহাড়ে ট্রাভেল সতর্কতা, আবহাওয়া এবং রবিবারের স্পেশাল রেসিপির আপডেট সবার আগে পেতে আমাদের চ্যানেলে যুক্ত থাকুন।
     </p>
     <a 
-      href="https://whatsapp.com/channel/example" 
-      target="_blank" 
-      rel="noopener noreferrer"
+      href="/subscribe/" 
       class="block text-center w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs py-2.5 rounded-lg shadow-sm transition"
     >
       হোয়াটসঅ্যাপ চ্যানেল ফলো করুন

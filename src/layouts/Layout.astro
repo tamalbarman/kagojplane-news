@@ -65,6 +65,8 @@ import CategoryNav from '../components/CategoryNav.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import '../styles/global.css';
+
+const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT || '';
 ---
 
 <!DOCTYPE html>
@@ -159,6 +161,44 @@ import '../styles/global.css';
         }
       });
     }
+  </script>
+  <script is:inline define:vars={{ adsenseClient }}>
+    (function () {
+      if (!adsenseClient) return;
+      function hasAdConsent() {
+        try {
+          const raw = localStorage.getItem('kagojplane_cookie_consent_v1');
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          return Boolean(parsed && parsed.advertising);
+        } catch {
+          return false;
+        }
+      }
+      if (!hasAdConsent()) return;
+
+      const slots = document.querySelectorAll('.ad-slot-programmatic');
+      if (!slots.length) return;
+
+      slots.forEach((slot) => {
+        slot.classList.remove('hidden');
+        const fallback = slot.parentElement?.querySelector('.ad-slot-fallback');
+        if (fallback) fallback.classList.add('hidden');
+      });
+
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseClient)}`;
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+
+      window.adsbygoogle = window.adsbygoogle || [];
+      slots.forEach(() => {
+        try {
+          window.adsbygoogle.push({});
+        } catch {}
+      });
+    })();
   </script>
 </body>
 </html>

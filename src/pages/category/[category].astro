@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { CATEGORY_LIST, getCategoryMeta } from '../../utils/categories';
 
 export async function getStaticPaths() {
@@ -40,6 +41,9 @@ const trendingNews = allNews.filter(n => n.data.trending);
       {categoryMeta.description}
     </p>
   </div>
+
+  <!-- Category Top Ad Banner -->
+  <AdSlot format="horizontal" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_CATEGORY} className="mb-8" />
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
     
