@@ -1,0 +1,122 @@
+{
+  "updatedLabel": "দৈনিক আপডেট",
+  "marketWatch": {
+    "sensex": {
+      "value": "৮২,৪৩৫.৫০",
+      "change": "-৩২০.০০ (-০.৩৯%)",
+      "isPositive": false
+    },
+    "nifty": {
+      "value": "২৫,৩৫০.২০",
+      "change": "-৮৫.০০ (-০.৩৩%)",
+      "isPositive": false
+    },
+    "gold24k": {
+      "value": "₹১,২৬,৫৬০",
+      "change": "+₹৪৫০"
+    },
+    "gold22k": {
+      "value": "₹১,১৬,০১০",
+      "change": "+₹৪১০"
+    },
+    "usdInrFallback": {
+      "value": "₹৮৮.৪৫",
+      "note": "লাইভ রেট"
+    }
+  },
+  "kolkataBazaar": [
+    {
+      "name": "পেট্রোল (কলকাতা)",
+      "unit": "প্রতি লিটার",
+      "price": "₹১০৫.০১"
+    },
+    {
+      "name": "ডিজেল (কলকাতা)",
+      "unit": "প্রতি লিটার",
+      "price": "₹৯১.৮২"
+    },
+    {
+      "name": "এলপিজি (১৪.২ কেজি)",
+      "unit": "কলকাতা",
+      "price": "₹৮২৯.০০"
+    },
+    {
+      "name": "জ্যোতি আলু",
+      "unit": "প্রতি কেজি",
+      "price": "₹২৮ - ₹৩২"
+    },
+    {
+      "name": "পিঁয়াজ",
+      "unit": "প্রতি কেজি",
+      "price": "₹৪৫ - ₹৫৫"
+    },
+    {
+      "name": "ইলিশ / রুই",
+      "unit": "প্রতি কেজি",
+      "price": "₹১,৪০০ / ₹২৪০"
+    }
+  ],
+  "hillRoads": [
+    {
+      "route": "NH-10 (তিস্তাবাজার)",
+      "status": "যানবাহন সচল",
+      "ok": true
+    },
+    {
+      "route": "রোহিণী রোড (দার্জিলিং)",
+      "status": "স্বাভাবিক",
+      "ok": true
+    },
+    {
+      "route": "লাভা-রিশপ রুট",
+      "status": "উন্মুক্ত",
+      "ok": true
+    }
+  ],
+  "transit": [
+    {
+      "line": "ব্লু ও গ্রিন লাইন মেট্রো",
+      "status": "সময়ানুবর্তী",
+      "ok": true
+    },
+    {
+      "line": "শিয়ালদহ ও হাওড়া লোকাল",
+      "status": "স্বাভাবিক চলাচল",
+      "ok": true
+    }
+  ],
+  "wbSchemes": [
+    {
+      "title": "লক্ষ্মীর ভাণ্ডার",
+      "note": "স্ট্যাটাস ও পেমেন্ট চেক",
+      "url": "https://socialsecurity.wb.gov.in/"
+    },
+    {
+      "title": "স্বাস্থ্য সাথী",
+      "note": "কার্ড ও হাসপাতাল তালিকা",
+      "url": "https://swasthyasathi.gov.in/"
+    },
+    {
+      "title": "দুয়ারে সরকার",
+      "note": "ক্যাম্প ও আবেদন তথ্য",
+      "url": "https://ds.wb.gov.in/"
+    }
+  ],
+  "wbExams": [
+    {
+      "title": "WBPSC / WBCS",
+      "note": "বিজ্ঞপ্তি ও অ্যাডমিট",
+      "url": "https://psc.wb.gov.in/"
+    },
+    {
+      "title": "WBBSE ও WBCHSE",
+      "note": "মাধ্যমিক ও উচ্চমাধ্যমিক",
+      "url": "https://wbresults.nic.in/"
+    },
+    {
+      "title": "WB পুলিশ নিয়োগ",
+      "note": "রিক্রুটমেন্ট পোর্টাল",
+      "url": "https://prb.wb.gov.in/"
+    }
+  ]
+}

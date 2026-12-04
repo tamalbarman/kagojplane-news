@@ -4,7 +4,6 @@ import Layout from '../../layouts/Layout.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import Sidebar from '../../components/Sidebar.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { getCategoryMeta } from '../../utils/categories';
 
 export async function getStaticPaths() {
@@ -131,9 +130,6 @@ const readingTimeText = `${bengaliDigits(readMinutes)} মিনিট পড়া
         )}
       </figure>
 
-      <!-- Mobile-only Top-of-Article Ad Banner -->
-      <AdSlot format="horizontal" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_INFEED} className="mb-6 lg:hidden" />
-
       <!-- Short lead description -->
       {entry.data.description && (
         <div class="text-base sm:text-lg font-medium text-slate-700 leading-relaxed bg-slate-50 border-l-4 border-emerald-700 p-4 rounded-r-lg mb-8">
@@ -141,10 +137,53 @@ const readingTimeText = `${bengaliDigits(readMinutes)} মিনিট পড়া
         </div>
       )}
 
+      <!-- Reader Font Size Controls -->
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 text-xs">
+        <span class="text-slate-500 font-semibold">পড়ার সুবিধার জন্য অক্ষরের আকার:</span>
+        <div class="flex items-center space-x-1.5" role="group" aria-label="Font size controls">
+          <button type="button" data-font-size="sm" class="reader-font-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-bold transition">অ-</button>
+          <button type="button" data-font-size="md" class="reader-font-btn px-2.5 py-1 rounded-md border border-emerald-600 bg-emerald-50 text-emerald-800 font-bold transition">অ</button>
+          <button type="button" data-font-size="lg" class="reader-font-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-bold transition">অ+</button>
+        </div>
+      </div>
+
       <!-- Article Content (Rendered Markdown) -->
-      <div class="prose prose-slate max-w-none text-slate-800 leading-relaxed text-base sm:text-lg">
+      <div id="article-prose-body" class="prose prose-slate max-w-none text-slate-800 leading-relaxed text-base sm:text-lg">
         <Content />
       </div>
+
+      <script is:inline>
+        (function initReaderFontSize() {
+          const prose = document.getElementById('article-prose-body');
+          const btns = document.querySelectorAll('.reader-font-btn');
+          if (!prose || !btns.length) return;
+          const sizeMap = {
+            sm: ['text-sm', 'sm:text-base'],
+            md: ['text-base', 'sm:text-lg'],
+            lg: ['text-lg', 'sm:text-xl'],
+          };
+          function applySize(key) {
+            prose.classList.remove('text-sm', 'sm:text-base', 'text-base', 'sm:text-lg', 'text-lg', 'sm:text-xl');
+            prose.classList.add(...(sizeMap[key] || sizeMap.md));
+            btns.forEach((b) => {
+              const active = b.getAttribute('data-font-size') === key;
+              b.className = `reader-font-btn px-2.5 py-1 rounded-md border font-bold transition ${
+                active
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                  : 'border-slate-200 bg-white hover:bg-emerald-50 text-slate-700'
+              }`;
+            });
+            try { localStorage.setItem('kagojplane_reader_size', key); } catch {}
+          }
+          try {
+            const saved = localStorage.getItem('kagojplane_reader_size');
+            if (saved && sizeMap[saved]) applySize(saved);
+          } catch {}
+          btns.forEach((btn) => {
+            btn.addEventListener('click', () => applySize(btn.getAttribute('data-font-size') || 'md'));
+          });
+        })();
+      </script>
 
       <!-- Read Full Original Article Button (for syndicated/auto-fetched news) -->
       {entry.data.sourceUrl && (
@@ -188,9 +227,6 @@ const readingTimeText = `${bengaliDigits(readMinutes)} মিনিট পড়া
         <span class="text-sm font-semibold text-slate-700">সংবাদটি ভালো লাগলে বন্ধুদের জানান:</span>
         <ShareButtons title={entry.data.title} url={Astro.url.href} />
       </div>
-
-      <!-- End-of-Article Ad Unit -->
-      <AdSlot format="in-article" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_ARTICLE} className="mt-8" />
 
       <!-- Related Stories -->
       {relatedNews.length > 0 && (
