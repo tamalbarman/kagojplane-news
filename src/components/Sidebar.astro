@@ -1,14 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import NewsCard from './NewsCard.astro';
-import AdSlot from './AdSlot.astro';
 import { MAIN_NAV_CATEGORIES } from '../utils/categories';
+import wbLive from '../data/wb-live.json';
+import { getNextBengalFestival } from '../utils/bengaliCalendar';
 
 export interface Props {
   trendingNews: CollectionEntry<'news'>[];
 }
 
 const { trendingNews } = Astro.props;
+const { marketWatch, kolkataBazaar, hillRoads, updatedLabel, wbSchemes, wbExams } = wbLive;
+const nextFestival = getNextBengalFestival(new Date());
 ---
 
 <aside class="space-y-8">
@@ -20,74 +23,113 @@ const { trendingNews } = Astro.props;
         <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path>
         </svg>
-        <span>পাহাড়ে লাইভ আবহাওয়া ও রুট</span>
+        <span>বাংলার লাইভ আবহাওয়া ও রুট</span>
       </h3>
       <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-950">
         LIVE
       </span>
     </div>
 
-    <!-- Weather Matrix -->
+    <!-- Weather Matrix (All-WB Regions) -->
     <div class="grid grid-cols-2 gap-2 mb-4 text-xs" id="sidebar-weather-grid">
       <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
         <div class="flex items-center justify-between">
+          <span class="text-slate-300">কলকাতা</span>
+          <span id="sb-icon-0">☀️</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-0">২৭°C</span>
+          <span class="text-[10px] text-emerald-200">দক্ষিণবঙ্গ</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-0" class="font-bold text-orange-300">১২৫ (সংবেদনশীল)</span>
+        </div>
+      </div>
+
+      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
+        <div class="flex items-center justify-between">
           <span class="text-slate-300">দার্জিলিং</span>
-          <span id="sb-icon-0">⛅</span>
+          <span id="sb-icon-1">⛅</span>
         </div>
         <div class="mt-1 flex items-baseline justify-between">
-          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-0">১৫°C</span>
-          <span class="text-[10px] text-emerald-200">কুয়াশা</span>
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-1">১৫°C</span>
+          <span class="text-[10px] text-emerald-200">পাহাড়</span>
         </div>
         <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
           <span class="text-slate-400">AQI</span>
-          <span id="sb-aqi-0" class="font-bold text-emerald-300">৩৫ (ভালো)</span>
-        </div>
-      </div>
-
-      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300">গ্যাংটক</span>
-          <span id="sb-icon-1">☀️</span>
-        </div>
-        <div class="mt-1 flex items-baseline justify-between">
-          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-1">১৭°C</span>
-          <span class="text-[10px] text-emerald-200">পরিষ্কার</span>
-        </div>
-        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
-          <span class="text-slate-400">AQI</span>
-          <span id="sb-aqi-1" class="font-bold text-emerald-300">৩০ (ভালো)</span>
-        </div>
-      </div>
-
-      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300">কালিম্পং</span>
-          <span id="sb-icon-2">⛅</span>
-        </div>
-        <div class="mt-1 flex items-baseline justify-between">
-          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-2">২০°C</span>
-          <span class="text-[10px] text-emerald-200">স্বাভাবিক</span>
-        </div>
-        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
-          <span class="text-slate-400">AQI</span>
-          <span id="sb-aqi-2" class="font-bold text-emerald-300">৩৮ (ভালো)</span>
+          <span id="sb-aqi-1" class="font-bold text-emerald-300">৩৫ (ভালো)</span>
         </div>
       </div>
 
       <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
         <div class="flex items-center justify-between">
           <span class="text-slate-300">শিলিগুড়ি</span>
-          <span id="sb-icon-3">☀️</span>
+          <span id="sb-icon-2">☀️</span>
         </div>
         <div class="mt-1 flex items-baseline justify-between">
-          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-3">২৪°C</span>
-          <span class="text-[10px] text-emerald-200">রোদ</span>
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-2">২৪°C</span>
+          <span class="text-[10px] text-emerald-200">তরাই</span>
         </div>
         <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
           <span class="text-slate-400">AQI</span>
-          <span id="sb-aqi-3" class="font-bold text-amber-300">৭৮ (মাঝারি)</span>
+          <span id="sb-aqi-2" class="font-bold text-amber-300">৭৮ (মাঝারি)</span>
         </div>
       </div>
+
+      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300">দিঘা</span>
+          <span id="sb-icon-3">☀️</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-3">২৬°C</span>
+          <span class="text-[10px] text-emerald-200">উপকূল</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-3" class="font-bold text-amber-300">৫৫ (মাঝারি)</span>
+        </div>
+      </div>
+
+      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300">আসানসোল</span>
+          <span id="sb-icon-4">⛅</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-4">২৫°C</span>
+          <span class="text-[10px] text-emerald-200">পশ্চিমাঞ্চল</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-4" class="font-bold text-amber-300">৯২ (মাঝারি)</span>
+        </div>
+      </div>
+
+      <div class="bg-black/25 rounded-lg p-2.5 border border-emerald-700/40">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300">মালদা</span>
+          <span id="sb-icon-5">☀️</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span class="text-lg font-extrabold text-amber-300" id="sb-temp-5">২৫°C</span>
+          <span class="text-[10px] text-emerald-200">গৌড়বঙ্গ</span>
+        </div>
+        <div class="mt-1 pt-1 border-t border-emerald-800/40 flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">AQI</span>
+          <span id="sb-aqi-5" class="font-bold text-amber-300">৮০ (মাঝারি)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto Weather / Cyclone / Heavy Rain Alert Banner -->
+    <div id="sb-weather-alert" class="hidden mb-3 bg-red-950/90 border border-red-500/70 rounded-lg p-2.5 text-xs text-red-100">
+      <div class="flex items-center space-x-1.5 font-bold text-amber-300 mb-0.5">
+        <span>⚠️</span>
+        <span>আবহাওয়া সতর্কতা (WB Weather Alert)</span>
+      </div>
+      <p id="sb-weather-alert-text" class="text-[11px] leading-snug text-red-100"></p>
     </div>
 
     <!-- Hill Road Status Alert -->
@@ -99,8 +141,12 @@ const { trendingNews } = Astro.props;
         <span>পাহাড়ি সড়ক আপডেট (Road Advisory):</span>
       </div>
       <p class="text-[11px] text-slate-200 leading-snug">
-        • <strong>NH-10 (তিস্তাবাজার):</strong> যানবাহন চলাচল স্বাভাবিক।<br/>
-        • <strong>দার্জিলিং (রোহিণী/পাঙ্খাবাড়ি):</strong> কোনো ধস নেই, পথ সচল।
+        {hillRoads.slice(0, 2).map((item, idx) => (
+          <>
+            • <strong>{item.route}:</strong> {item.status}
+            {idx === 0 && <br />}
+          </>
+        ))}
       </p>
     </div>
 
@@ -112,7 +158,81 @@ const { trendingNews } = Astro.props;
     </a>
   </div>
 
-  <!-- Market Watch Widget -->
+  <!-- Bengal Festival & Holiday Countdown Widget -->
+  {nextFestival && (
+    <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-4 border border-amber-200 shadow-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full">
+            {nextFestival.tag}
+          </span>
+          <h4 id="sb-fest-name" class="font-extrabold text-slate-900 text-sm mt-1.5">
+            {nextFestival.name}
+          </h4>
+        </div>
+        <div class="text-right bg-white px-3 py-2 rounded-lg border border-amber-200 shadow-2xs shrink-0">
+          <span id="sb-fest-days" class="block text-sm font-extrabold text-orange-700">
+            {nextFestival.daysLeftText}
+          </span>
+          <span class="block text-[9px] text-slate-400 font-semibold">পশ্চিমবঙ্গ পঞ্জিকা</span>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <!-- WB Government Schemes & Exam Quick-Links -->
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+      <h3 class="font-bold text-slate-900 text-base flex items-center space-x-2">
+        <span>🏛️</span>
+        <span>সরকারি প্রকল্প ও পরীক্ষা</span>
+      </h3>
+      <a href="/category/government-updates/" class="text-[11px] font-bold text-emerald-700 hover:underline">
+        সব খবর &rarr;
+      </a>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">প্রকল্প ও পরিষেবা</p>
+        <div class="space-y-1.5">
+          {wbSchemes.map((s) => (
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 transition group"
+            >
+              <span class="font-bold text-slate-800 group-hover:text-emerald-800">{s.title}</span>
+              <span class="text-[10px] text-slate-500 group-hover:text-emerald-700">{s.note} &nearr;</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-1.5">
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">চাকরি ও বোর্ড পরীক্ষা</p>
+          <a href="/category/employment/" class="text-[10px] font-bold text-emerald-700 hover:underline">চাকরির খবর</a>
+        </div>
+        <div class="space-y-1.5">
+          {wbExams.map((e) => (
+            <a
+              href={e.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-100 hover:border-amber-200 transition group"
+            >
+              <span class="font-bold text-slate-800 group-hover:text-amber-800">{e.title}</span>
+              <span class="text-[10px] text-slate-500 group-hover:text-amber-700">{e.note} &nearr;</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Watch & Kolkata Bazaar Dor Widget -->
   <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
     <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
       <h3 class="font-bold text-slate-900 text-base flex items-center space-x-2">
@@ -121,7 +241,9 @@ const { trendingNews } = Astro.props;
         </svg>
         <span>বাজারের এক নজর (Market Watch)</span>
       </h3>
-      <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+      <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+        {updatedLabel}
+      </span>
     </div>
     
     <div class="space-y-3 text-sm">
@@ -131,8 +253,8 @@ const { trendingNews } = Astro.props;
           <p class="text-[10px] text-slate-400">মুম্বাই স্টক এক্সচেঞ্জ</p>
         </div>
         <div class="text-right">
-          <span class="font-bold text-red-600">৮২,৪৩৫.৫০</span>
-          <p class="text-[10px] text-red-500 font-semibold">-৩২০.০০ (-০.৩৯%)</p>
+          <span class={`font-bold ${marketWatch.sensex.isPositive ? 'text-emerald-600' : 'text-red-600'}`}>{marketWatch.sensex.value}</span>
+          <p class={`text-[10px] font-semibold ${marketWatch.sensex.isPositive ? 'text-emerald-600' : 'text-red-500'}`}>{marketWatch.sensex.change}</p>
         </div>
       </div>
 
@@ -142,8 +264,8 @@ const { trendingNews } = Astro.props;
           <p class="text-[10px] text-slate-400">ন্যাশনাল স্টক এক্সচেঞ্জ</p>
         </div>
         <div class="text-right">
-          <span class="font-bold text-red-600">২৫,৩৫০.২০</span>
-          <p class="text-[10px] text-red-500 font-semibold">-৮৫.০০ (-০.৩৩%)</p>
+          <span class={`font-bold ${marketWatch.nifty.isPositive ? 'text-emerald-600' : 'text-red-600'}`}>{marketWatch.nifty.value}</span>
+          <p class={`text-[10px] font-semibold ${marketWatch.nifty.isPositive ? 'text-emerald-600' : 'text-red-500'}`}>{marketWatch.nifty.change}</p>
         </div>
       </div>
 
@@ -153,8 +275,19 @@ const { trendingNews } = Astro.props;
           <p class="text-[10px] text-slate-400">প্রতি ১০ গ্রাম (কলকাতা স্পট)</p>
         </div>
         <div class="text-right">
-          <span class="font-bold text-amber-700">₹১,২৬,৫৬০</span>
-          <p class="text-[10px] text-emerald-600 font-semibold">+₹৪৫০</p>
+          <span class="font-bold text-amber-700">{marketWatch.gold24k.value}</span>
+          <p class="text-[10px] text-emerald-600 font-semibold">{marketWatch.gold24k.change}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between py-1 border-b border-slate-50">
+        <div>
+          <span class="font-bold text-slate-800">সোনার দর (২২ ক্যারাট)</span>
+          <p class="text-[10px] text-slate-400">গহনার সোনা (প্রতি ১০ গ্রাম)</p>
+        </div>
+        <div class="text-right">
+          <span class="font-bold text-amber-700">{marketWatch.gold22k.value}</span>
+          <p class="text-[10px] text-emerald-600 font-semibold">{marketWatch.gold22k.change}</p>
         </div>
       </div>
 
@@ -164,15 +297,36 @@ const { trendingNews } = Astro.props;
           <p class="text-[10px] text-slate-400">USD to INR</p>
         </div>
         <div class="text-right">
-          <span class="font-bold text-slate-700">₹৮৮.৪৫</span>
-          <p class="text-[10px] text-emerald-600 font-semibold">+০.১৫</p>
+          <span id="sb-usd-inr" class="font-bold text-slate-700">{marketWatch.usdInrFallback.value}</span>
+          <p id="sb-usd-note" class="text-[10px] text-emerald-600 font-semibold">{marketWatch.usdInrFallback.note}</p>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Sidebar Ad Unit (300x250) -->
-  <AdSlot format="rectangle" slotId={import.meta.env.PUBLIC_ADSENSE_SLOT_SIDEBAR} />
+    <!-- Kolkata & WB Daily Bazaar Dor -->
+    <div class="mt-4 pt-3 border-t border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wide flex items-center space-x-1.5">
+          <span>🛒</span>
+          <span>আজকের কলকাতা বাজারদর</span>
+        </h4>
+        <a href="/category/market-price/" class="text-[11px] font-bold text-emerald-700 hover:underline">
+          সব দেখুন &rarr;
+        </a>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        {kolkataBazaar.map((item) => (
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-100">
+            <span class="block font-semibold text-slate-700 truncate">{item.name}</span>
+            <div class="flex items-baseline justify-between mt-0.5">
+              <span class="font-extrabold text-emerald-800">{item.price}</span>
+              <span class="text-[9px] text-slate-400">{item.unit}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
 
   <!-- Trending / Popular Stories -->
   <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-xs">
@@ -231,10 +385,43 @@ const { trendingNews } = Astro.props;
     </a>
   </div>
 
-  <!-- Ad Space Placeholder (AdSense Ready) -->
-  <div class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-400">
-    <span class="block font-semibold uppercase tracking-wider mb-1">বিজ্ঞাপন স্থান (Ad Space)</span>
-    <span>Google AdSense / ব্যানার বিজ্ঞাপনের জায়গা</span>
+  <!-- West Bengal Emergency Helplines -->
+  <div class="bg-white rounded-xl p-5 border border-rose-200 shadow-xs">
+    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-rose-100">
+      <h3 class="font-bold text-slate-900 text-sm flex items-center space-x-2">
+        <span>🚨</span>
+        <span>পশ্চিমবঙ্গ জরুরি হেল্পলাইন</span>
+      </h3>
+      <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+        ২৪×৭ পরিষেবা
+      </span>
+    </div>
+    <div class="grid grid-cols-2 gap-2 text-xs">
+      <a href="tel:112" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">পুলিশ / জরুরি</span>
+        <span class="font-extrabold text-rose-700">১১২</span>
+      </a>
+      <a href="tel:108" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">অ্যাম্বুল্যান্স</span>
+        <span class="font-extrabold text-rose-700">১০৮</span>
+      </a>
+      <a href="tel:1930" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">সাইবার ক্রাইম</span>
+        <span class="font-extrabold text-rose-700">১৯৩০</span>
+      </a>
+      <a href="tel:1091" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">মহিলা সুরক্ষা</span>
+        <span class="font-extrabold text-rose-700">১০৯১</span>
+      </a>
+      <a href="tel:1070" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">দুর্যোগ (WB)</span>
+        <span class="font-extrabold text-rose-700">১০৭০</span>
+      </a>
+      <a href="tel:139" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 hover:bg-rose-50 border border-slate-100 hover:border-rose-200 transition">
+        <span class="font-semibold text-slate-700">রেল ও মেট্রো</span>
+        <span class="font-extrabold text-rose-700">১৩৯</span>
+      </a>
+    </div>
   </div>
 
 </aside>
@@ -242,10 +429,12 @@ const { trendingNews } = Astro.props;
 <script is:inline>
   (function initSidebarWeather() {
     const CITIES = [
-      { id: 0, lat: 27.0410, lon: 88.2663 }, // Darjeeling
-      { id: 1, lat: 27.3389, lon: 88.6065 }, // Gangtok
-      { id: 2, lat: 27.0594, lon: 88.4695 }, // Kalimpong
-      { id: 3, lat: 26.7271, lon: 88.3953 }  // Siliguri
+      { id: 0, name: 'কলকাতা', lat: 22.5726, lon: 88.3639 },
+      { id: 1, name: 'দার্জিলিং', lat: 27.0410, lon: 88.2663 },
+      { id: 2, name: 'শিলিগুড়ি', lat: 26.7271, lon: 88.3953 },
+      { id: 3, name: 'দিঘা', lat: 21.6266, lon: 87.5074 },
+      { id: 4, name: 'আসানসোল', lat: 23.6739, lon: 86.9524 },
+      { id: 5, name: 'মালদা', lat: 25.0108, lon: 88.1411 }
     ];
 
     function getWeatherIcon(code) {
@@ -273,21 +462,40 @@ const { trendingNews } = Astro.props;
 
     const lats = CITIES.map(c => c.lat).join(',');
     const lons = CITIES.map(c => c.lon).join(',');
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FKolkata`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FKolkata`;
     const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi&timezone=Asia%2FKolkata`;
 
     fetch(weatherUrl)
       .then(res => res.json())
       .then(data => {
         const list = Array.isArray(data) ? data : [data];
+        const alerts = [];
         list.forEach((item, i) => {
           if (item && item.current) {
             const tempEl = document.getElementById(`sb-temp-${i}`);
             const iconEl = document.getElementById(`sb-icon-${i}`);
             if (tempEl) tempEl.textContent = `${toBengaliNum(item.current.temperature_2m)}°C`;
             if (iconEl) iconEl.textContent = getWeatherIcon(item.current.weather_code);
+
+            const code = item.current.weather_code;
+            const wind = item.current.wind_speed_10m || 0;
+            const cityName = CITIES[i]?.name || '';
+            if ([95, 96, 99].includes(code)) {
+              alerts.push(`${cityName}: বজ্রবিদ্যুৎ-সহ ঝড়বৃষ্টি`);
+            } else if ([63, 65, 81, 82].includes(code)) {
+              alerts.push(`${cityName}: ভারী বৃষ্টির সম্ভাবনা`);
+            } else if (wind >= 35) {
+              alerts.push(`${cityName}: ঝোড়ো হাওয়া (${toBengaliNum(wind)} কিমি/ঘণ্টা)`);
+            }
           }
         });
+
+        const alertBox = document.getElementById('sb-weather-alert');
+        const alertText = document.getElementById('sb-weather-alert-text');
+        if (alertBox && alertText && alerts.length > 0) {
+          alertText.textContent = alerts.join(' • ');
+          alertBox.classList.remove('hidden');
+        }
       })
       .catch(() => {});
 
@@ -305,6 +513,25 @@ const { trendingNews } = Astro.props;
             }
           }
         });
+      })
+      .catch(() => {});
+
+    // Live USD to INR exchange rate (Frankfurter API - free, no API key)
+    fetch('https://api.frankfurter.app/latest?from=USD&to=INR')
+      .then(res => res.json())
+      .then(data => {
+        const rate = data && data.rates && data.rates.INR;
+        if (typeof rate === 'number') {
+          const usdEl = document.getElementById('sb-usd-inr');
+          const noteEl = document.getElementById('sb-usd-note');
+          if (usdEl) {
+            const formatted = rate.toFixed(2).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+            usdEl.textContent = `₹${formatted}`;
+          }
+          if (noteEl) {
+            noteEl.textContent = 'লাইভ (ECB)';
+          }
+        }
       })
       .catch(() => {});
   })();

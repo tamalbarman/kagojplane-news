@@ -37,6 +37,30 @@ const FEEDS = [
     tags: ['কলকাতা', 'পশ্চিমবঙ্গ', 'স্থানীয় সংবাদ', 'Kolkata']
   },
   {
+    category: 'districts',
+    categoryName: 'জেলা সংবাদ',
+    url: 'https://news.google.com/rss/search?q=(%E0%A6%B9%E0%A6%BE%E0%A6%93%E0%A7%9C%E0%A6%BE+OR+%E0%A6%B9%E0%A7%81%E0%A6%97%E0%A6%B2%E0%A6%BF+OR+%E0%A6%AC%E0%A6%B0%E0%A7%8D%E0%A6%A7%E0%A6%AE%E0%A6%BE%E0%A6%A8+OR+%E0%A6%AE%E0%A7%87%E0%A6%A6%E0%A6%BF%E0%A6%A8%E0%A7%80%E0%A6%AA%E0%A7%81%E0%A6%B0+OR+%E0%A6%AE%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%B6%E0%A6%BF%E0%A6%A6%E0%A6%BE%E0%A6%AC%E0%A6%BE%E0%A6%A6+OR+%E0%A6%B6%E0%A6%BF%E0%A6%B2%E0%A6%BF%E0%A6%97%E0%A7%81%E0%A7%9C%E0%A6%BF)+when:3d&hl=bn&gl=IN&ceid=IN:bn',
+    maxPerRun: 2,
+    images: [
+      'https://images.unsplash.com/photo-1558431382-27e303142255?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1536421469767-80559bb6f5e1?w=1200&auto=format&fit=crop&q=80'
+    ],
+    tags: ['জেলা সংবাদ', 'পশ্চিমবঙ্গ', 'দক্ষিণবঙ্গ', 'উত্তরবঙ্গ']
+  },
+  {
+    category: 'sports',
+    categoryName: 'খেলাধুলা',
+    url: 'https://news.google.com/rss/search?q=(Mohun+Bagan+OR+East+Bengal+OR+ISL+OR+%E0%A6%AE%E0%A7%8B%E0%A6%B9%E0%A6%A8%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%BE%E0%A6%A8+OR+%E0%A6%87%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A6%AC%E0%A7%87%E0%A6%99%E0%A7%8D%E0%A6%97%E0%A6%B2)+when:5d&hl=bn&gl=IN&ceid=IN:bn',
+    maxPerRun: 2,
+    images: [
+      'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&auto=format&fit=crop&q=80'
+    ],
+    tags: ['খেলাধুলা', 'মোহনবাগান', 'ইস্টবেঙ্গল', 'ডার্বি', 'ISL']
+  },
+  {
     category: 'tech-it',
     categoryName: 'প্রযুক্তি ও এআই',
     url: 'https://news.google.com/rss/search?q=Nvidia+AI+Technology+chips+India&hl=en-IN&gl=IN&ceid=IN:en',
@@ -97,9 +121,9 @@ function pickImage(images, seedText) {
 function fetchUrl(url) {
   return new Promise((resolve, reject) => {
     https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } }, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => resolve(data));
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     }).on('error', reject);
   });
 }

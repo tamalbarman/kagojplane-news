@@ -120,6 +120,22 @@ export const CATEGORIES: Record<string, CategoryMeta> = {
     color: 'text-emerald-700 border-emerald-700',
     bgColor: 'bg-emerald-600',
   },
+  'districts': {
+    slug: 'districts',
+    name: 'জেলা সংবাদ',
+    englishName: 'WB Districts',
+    description: 'হাওড়া, হুগলি, নদিয়া, মুর্শিদাবাদ, বর্ধমান, মেদিনীপুর, বীরভূম ও উত্তর-দক্ষিণবঙ্গের জেলার খবর',
+    color: 'text-orange-700 border-orange-700',
+    bgColor: 'bg-orange-600',
+  },
+  'sports': {
+    slug: 'sports',
+    name: 'খেলাধুলা',
+    englishName: 'Sports & Kolkata Derby',
+    description: 'মোহনবাগান, ইস্টবেঙ্গল, মহামেডান, আইএসএল (ISL), ডার্বি ও বাংলার ক্রিকেট-ফুটবল সংবাদ',
+    color: 'text-lime-700 border-lime-700',
+    bgColor: 'bg-lime-600',
+  },
 };
 
 // All categories for static routes
@@ -128,13 +144,14 @@ export const CATEGORY_LIST = Object.values(CATEGORIES);
 // Curated active high-traffic categories for top navigation
 export const MAIN_NAV_SLUGS = [
   'kolkata',
+  'districts',
+  'sports',
   'tech-it',
   'stock-market',
   'business',
   'travel',
   'food-recipe',
   'government-updates',
-  'foreign-country',
   'employment',
 ];
 

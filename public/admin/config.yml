@@ -27,6 +27,8 @@ collections:
         widget: "select"
         options:
           - { label: "কলকাতা (Kolkata & Local)", value: "kolkata" }
+          - { label: "জেলা সংবাদ (WB Districts)", value: "districts" }
+          - { label: "খেলাধুলা ও ডার্বি (Sports)", value: "sports" }
           - { label: "প্রযুক্তি ও এআই (Tech & IT World)", value: "tech-it" }
           - { label: "শেয়ার বাজার (Stock Market)", value: "stock-market" }
           - { label: "ব্যবসা ও বাণিজ্য (Business)", value: "business" }
@@ -47,3 +49,83 @@ collections:
       - { label: "ব্রেকিং নিউজ টিকার (Breaking News)", name: "breaking", widget: "boolean", default: false, required: false }
       - { label: "ট্যাগসমূহ (Tags)", name: "tags", widget: "list", required: false }
       - { label: "মূল সংবাদ বিবরণ (Full Article Content)", name: "body", widget: "markdown" }
+
+  - name: "wb_live"
+    label: "পশ্চিমবঙ্গ লাইভ ও বাজারদর (WB Live & Bazaar)"
+    files:
+      - label: "দৈনিক বাজারদর, মেট্রো ও সড়ক আপডেট"
+        name: "wb_live_data"
+        file: "src/data/wb-live.json"
+        fields:
+          - { label: "আপডেট লেবেল", name: "updatedLabel", widget: "string", default: "দৈনিক আপডেট" }
+          - label: "বাজারের এক নজর (Market Watch)"
+            name: "marketWatch"
+            widget: "object"
+            fields:
+              - label: "BSE Sensex"
+                name: "sensex"
+                widget: "object"
+                fields:
+                  - { label: "মূল্য", name: "value", widget: "string" }
+                  - { label: "পরিবর্তন", name: "change", widget: "string" }
+                  - { label: "লাভ/উর্ধ্বমুখী?", name: "isPositive", widget: "boolean", default: true }
+              - label: "NSE Nifty 50"
+                name: "nifty"
+                widget: "object"
+                fields:
+                  - { label: "মূল্য", name: "value", widget: "string" }
+                  - { label: "পরিবর্তন", name: "change", widget: "string" }
+                  - { label: "লাভ/উর্ধ্বমুখী?", name: "isPositive", widget: "boolean", default: true }
+              - label: "সোনার দর (২৪ ক্যারাট - কলকাতা)"
+                name: "gold24k"
+                widget: "object"
+                fields:
+                  - { label: "মূল্য", name: "value", widget: "string" }
+                  - { label: "পরিবর্তন", name: "change", widget: "string" }
+              - label: "সোনার দর (২২ ক্যারাট - কলকাতা)"
+                name: "gold22k"
+                widget: "object"
+                fields:
+                  - { label: "মূল্য", name: "value", widget: "string" }
+                  - { label: "পরিবর্তন", name: "change", widget: "string" }
+              - label: "ডলার বনাম টাকা (Fallback)"
+                name: "usdInrFallback"
+                widget: "object"
+                fields:
+                  - { label: "মূল্য", name: "value", widget: "string" }
+                  - { label: "নোট", name: "note", widget: "string" }
+          - label: "আজকের কলকাতা বাজারদর"
+            name: "kolkataBazaar"
+            widget: "list"
+            fields:
+              - { label: "পণ্য", name: "name", widget: "string" }
+              - { label: "একক", name: "unit", widget: "string" }
+              - { label: "দর", name: "price", widget: "string" }
+          - label: "পাহাড়ি সড়ক আপডেট (Hill Roads)"
+            name: "hillRoads"
+            widget: "list"
+            fields:
+              - { label: "সড়ক / রুট", name: "route", widget: "string" }
+              - { label: "অবস্থা", name: "status", widget: "string" }
+              - { label: "সচল?", name: "ok", widget: "boolean", default: true }
+          - label: "কলকাতা মেট্রো ও লোকাল ট্রেন (Transit)"
+            name: "transit"
+            widget: "list"
+            fields:
+              - { label: "লাইন / বিভাগ", name: "line", widget: "string" }
+              - { label: "অবস্থা", name: "status", widget: "string" }
+              - { label: "স্বাভাবিক?", name: "ok", widget: "boolean", default: true }
+          - label: "সরকারি প্রকল্প আপডেট (WB Schemes)"
+            name: "wbSchemes"
+            widget: "list"
+            fields:
+              - { label: "প্রকল্পের নাম", name: "title", widget: "string" }
+              - { label: "তথ্য / অবস্থা", name: "note", widget: "string" }
+              - { label: "অফিশিয়াল লিঙ্ক", name: "url", widget: "string" }
+          - label: "চাকরি ও পরীক্ষা (WB Exams)"
+            name: "wbExams"
+            widget: "list"
+            fields:
+              - { label: "পরীক্ষা / নিয়োগ", name: "title", widget: "string" }
+              - { label: "সময় / আপডেট", name: "note", widget: "string" }
+              - { label: "অফিশিয়াল লিঙ্ক", name: "url", widget: "string" }

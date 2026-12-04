@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { getBengaliCalendarInfo } from '../utils/bengaliCalendar';
 
 const allNews = await getCollection('news');
 const breakingNews = allNews
@@ -7,20 +8,7 @@ const breakingNews = allNews
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .slice(0, 5);
 
-// Bengali Date formatting
-const now = new Date();
-const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
-const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-
-const bengaliDigits = (num: number | string) => {
-  return num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[parseInt(d)]);
-};
-
-const dayName = days[now.getDay()];
-const dateNum = bengaliDigits(now.getDate());
-const monthName = months[now.getMonth()];
-const yearNum = bengaliDigits(now.getFullYear());
-const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
+const { gregorianFormatted: formattedDate, banglaFormatted } = getBengaliCalendarInfo(new Date());
 ---
 
 <div class="bg-slate-900 text-slate-300 text-xs sm:text-sm border-b border-slate-800">
@@ -51,11 +39,13 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
 
     <!-- Date & Live Weather Indicator -->
     <div class="hidden md:flex items-center space-x-3 shrink-0 text-slate-400">
-      <span class="flex items-center space-x-1 text-xs">
-        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <span class="flex items-center space-x-1.5 text-xs">
+        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
         </svg>
-        <span>{formattedDate}</span>
+        <span id="tb-greg-date">{formattedDate}</span>
+        <span class="text-slate-600">•</span>
+        <span id="tb-bangla-date" class="text-amber-300/90 font-medium">{banglaFormatted}</span>
       </span>
 
       <!-- Live Weather Pill with Interactive Dropdown -->
@@ -86,7 +76,7 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
           <div class="flex items-center justify-between pb-2 mb-2 border-b border-emerald-800/60">
             <span class="font-bold text-amber-300 flex items-center space-x-1">
               <span>🌦️</span>
-              <span>পাহাড়ে লাইভ আবহাওয়া</span>
+              <span>বাংলার লাইভ আবহাওয়া</span>
             </span>
             <span class="text-[10px] text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-700/60 font-semibold">
               রিয়েলটাইম
@@ -110,13 +100,56 @@ const formattedDate = `${dayName}, ${dateNum} ${monthName}, ${yearNum}`;
 </div>
 
 <script is:inline>
+  (function initTopBarDates() {
+    const gregEl = document.getElementById('tb-greg-date');
+    const banglaEl = document.getElementById('tb-bangla-date');
+    if (!gregEl || !banglaEl) return;
+
+    const bnMonths = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+    const bnDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const gregMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+    const toBn = (v) => v.toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date());
+    const getP = (t) => parseInt(parts.find((p) => p.type === t)?.value || '0', 10);
+    const gYear = getP('year');
+    const gMonth = getP('month');
+    const gDay = getP('day');
+    if (!gYear || !gMonth || !gDay) return;
+
+    const dayIdx = new Date(Date.UTC(gYear, gMonth - 1, gDay)).getUTCDay();
+    gregEl.textContent = `${bnDays[dayIdx]}, ${toBn(gDay)} ${gregMonths[gMonth - 1]}, ${toBn(gYear)}`;
+
+    const beforePoila = gMonth < 4 || (gMonth === 4 && gDay < 14);
+    const startYear = beforePoila ? gYear - 1 : gYear;
+    const bYear = startYear - 593;
+    const nextY = startYear + 1;
+    const isLeap = (nextY % 4 === 0 && nextY % 100 !== 0) || nextY % 400 === 0;
+    const lengths = [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, isLeap ? 31 : 30, 30];
+    let offset = Math.floor((Date.UTC(gYear, gMonth - 1, gDay) - Date.UTC(startYear, 3, 14)) / 86400000);
+    let mIdx = 0;
+    while (mIdx < lengths.length - 1 && offset >= lengths[mIdx]) {
+      offset -= lengths[mIdx];
+      mIdx++;
+    }
+    banglaEl.textContent = `${toBn(offset + 1)} ${bnMonths[mIdx]}, ${toBn(bYear)} বঙ্গাব্দ`;
+  })();
+
   (function initLiveWeather() {
     const CITIES = [
-      { name: 'দার্জিলিং', desc: 'কুয়াশাচ্ছন্ন পাহাড়ি শহর', lat: 27.0410, lon: 88.2663, defaultTemp: '১৫°C', defaultIcon: '⛅', defaultAqi: '৩৫', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
-      { name: 'গ্যাংটক', desc: 'স্বাভাবিক ঠাণ্ডা ও মনোরম', lat: 27.3389, lon: 88.6065, defaultTemp: '১৭°C', defaultIcon: '☀️', defaultAqi: '৩০', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
-      { name: 'কালিম্পং', desc: 'স্বাভাবিক পাহাড়ি আবহাওয়া', lat: 27.0594, lon: 88.4695, defaultTemp: '২০°C', defaultIcon: '⛅', defaultAqi: '৩৮', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
+      { name: 'কলকাতা', desc: 'দক্ষিণবঙ্গের রাজধানী', lat: 22.5726, lon: 88.3639, defaultTemp: '২৭°C', defaultIcon: '☀️', defaultAqi: '১২৫', defaultAqiLabel: 'সংবেদনশীল', defaultAqiCls: 'text-orange-300' },
+      { name: 'দার্জিলিং', desc: 'উত্তরবঙ্গ পাহাড়', lat: 27.0410, lon: 88.2663, defaultTemp: '১৫°C', defaultIcon: '⛅', defaultAqi: '৩৫', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
       { name: 'শিলিগুড়ি', desc: 'তরাই ও ডুয়ার্স প্রবেশদ্বার', lat: 26.7271, lon: 88.3953, defaultTemp: '২৪°C', defaultIcon: '☀️', defaultAqi: '৭৮', defaultAqiLabel: 'মাঝারি', defaultAqiCls: 'text-amber-300' },
-      { name: 'কলকাতা', desc: 'দক্ষিণবঙ্গের রাজধানী', lat: 22.5726, lon: 88.3639, defaultTemp: '২৭°C', defaultIcon: '☀️', defaultAqi: '১২৫', defaultAqiLabel: 'সংবেদনশীল', defaultAqiCls: 'text-orange-300' }
+      { name: 'দিঘা', desc: 'উপকূলীয় পূর্ব মেদিনীপুর', lat: 21.6266, lon: 87.5074, defaultTemp: '২৬°C', defaultIcon: '☀️', defaultAqi: '৫৫', defaultAqiLabel: 'মাঝারি', defaultAqiCls: 'text-amber-300' },
+      { name: 'আসানসোল', desc: 'পশ্চিমাঞ্চল শিল্পাঞ্চল', lat: 23.6739, lon: 86.9524, defaultTemp: '২৫°C', defaultIcon: '⛅', defaultAqi: '৯২', defaultAqiLabel: 'মাঝারি', defaultAqiCls: 'text-amber-300' },
+      { name: 'মালদা', desc: 'গৌড়বঙ্গ ও মধ্য উত্তরবঙ্গ', lat: 25.0108, lon: 88.1411, defaultTemp: '২৫°C', defaultIcon: '☀️', defaultAqi: '৮০', defaultAqiLabel: 'মাঝারি', defaultAqiCls: 'text-amber-300' },
+      { name: 'কালিম্পং', desc: 'স্বাভাবিক পাহাড়ি আবহাওয়া', lat: 27.0594, lon: 88.4695, defaultTemp: '২০°C', defaultIcon: '⛅', defaultAqi: '৩৮', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' },
+      { name: 'গ্যাংটক', desc: 'সিকিম পাহাড়', lat: 27.3389, lon: 88.6065, defaultTemp: '১৭°C', defaultIcon: '☀️', defaultAqi: '৩০', defaultAqiLabel: 'ভালো', defaultAqiCls: 'text-emerald-300' }
     ];
 
     function getWeatherIcon(code) {
